@@ -24,8 +24,8 @@ func mustParseAddress(t *testing.T, raw string) transport.Address {
 }
 
 func TestPrintImageRunsExpectedCommandSequence(t *testing.T) {
-	img := image.NewGray(image.Rect(0, 0, 96, 2))
-	for x := 0; x < 96; x++ {
+	img := image.NewGray(image.Rect(0, 0, 95, 2))
+	for x := 0; x < 95; x++ {
 		img.SetGray(x, 0, color.Gray{Y: 0})
 		img.SetGray(x, 1, color.Gray{Y: 255})
 	}
@@ -36,7 +36,7 @@ func TestPrintImageRunsExpectedCommandSequence(t *testing.T) {
 		{RequestType: byte(protocol.StartPrint), RequestData: []byte{1}, ResponseType: protocol.ResponseCode(protocol.StartPrint, 1), ResponseData: []byte{1}},
 		{RequestType: byte(protocol.AllowPrintClear), RequestData: []byte{1}, ResponseType: protocol.ResponseCode(protocol.AllowPrintClear, 16), ResponseData: []byte{1}},
 		{RequestType: byte(protocol.StartPagePrint), RequestData: []byte{1}, ResponseType: protocol.ResponseCode(protocol.StartPagePrint, 1), ResponseData: []byte{1}},
-		{RequestType: byte(protocol.SetDimension), RequestData: []byte{0, 96, 0, 2}, ResponseType: protocol.ResponseCode(protocol.SetDimension, 1), ResponseData: []byte{1}},
+		{RequestType: byte(protocol.SetDimension), RequestData: []byte{0, 88, 0, 2}, ResponseType: protocol.ResponseCode(protocol.SetDimension, 1), ResponseData: []byte{1}},
 		{RequestType: byte(protocol.SetQuantity), RequestData: []byte{0, 1}, ResponseType: protocol.ResponseCode(protocol.SetQuantity, 1), ResponseData: []byte{1}},
 		{RequestType: byte(protocol.EndPagePrint), RequestData: []byte{1}, ResponseType: protocol.ResponseCode(protocol.EndPagePrint, 1), ResponseData: []byte{1}},
 		{RequestType: byte(protocol.GetPrintStatus), RequestData: []byte{1}, ResponseType: protocol.ResponseCode(protocol.GetPrintStatus, 16), ResponseData: []byte{0, 1, 100, 100}},

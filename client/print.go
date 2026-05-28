@@ -17,7 +17,7 @@ func (c *Client) PrintImage(ctx context.Context, opts PrintOptions) (PrintResult
 		return PrintResult{}, err
 	}
 
-	lines, err := niiencoding.EncodeImage(opts.Image)
+	encoded, err := niiencoding.EncodeImage(opts.Image)
 	if err != nil {
 		return PrintResult{}, &OpError{Kind: ErrValidation, Op: "encode_image", Err: err}
 	}
@@ -59,14 +59,14 @@ func (c *Client) PrintImage(ctx context.Context, opts PrintOptions) (PrintResult
 	if err := session.StartPagePrint(ctx); err != nil {
 		return PrintResult{}, err
 	}
-	if err := session.SetDimension(ctx, uint16(niiencoding.PrintWidth), uint16(len(lines))); err != nil {
+	if err := session.SetDimension(ctx, encoded.Width, encoded.Height); err != nil {
 		return PrintResult{}, err
 	}
 	if err := session.SetQuantity(ctx, opts.Quantity); err != nil {
 		return PrintResult{}, err
 	}
 
-	for _, line := range lines {
+	for _, line := range encoded.Lines {
 		if err := session.conn.Write(ctx, protocol.Packet{Type: protocol.RasterLinePacketType, Data: line}); err != nil {
 			return PrintResult{}, &OpError{Kind: ErrProtocol, Op: "write_raster", Request: protocol.RasterLinePacketType, Err: err}
 		}

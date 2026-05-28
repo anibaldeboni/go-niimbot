@@ -25,6 +25,8 @@ go run ./demo
 
 - Set `labelWidthMM` and `labelHeightMM` constants in `demo/main.go`.
 - Pixel size is always derived from `mm` using `round(mm / 25.4 * 203)`.
+- The generated image is passed directly to `client.PrintImage`.
+- If the computed width is not divisible by 8, the encoder proportionally downscales it to the nearest lower multiple of 8 before sending it to the printer.
 
 ## Troubleshooting
 

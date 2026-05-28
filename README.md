@@ -38,6 +38,30 @@ For detailed flow and troubleshooting, see `demo/README.md`.
 - `client.NewWithDialer(config, dialer)`
 - `(*client.Client).Open(ctx, address)`
 - `(*client.Client).PrintImage(ctx, opts)`
+- `encoding.EncodeImage(img)`
+
+## Image encoding
+
+`encoding.EncodeImage` now returns an `encoding.EncodedImage` value with the raster lines and the effective dimensions used for printing:
+
+```go
+encoded, err := encoding.EncodeImage(img)
+if err != nil {
+	// handle validation error
+}
+
+_ = encoded.Width
+_ = encoded.Height
+_ = encoded.Lines
+```
+
+The printable area is derived from the input image instead of a fixed library width.
+
+- If the image width is already divisible by 8, it is encoded as-is.
+- If the image width is not divisible by 8, it is proportionally downscaled to the nearest lower multiple of 8 before rasterization.
+- Images narrower than 8 pixels are rejected.
+
+`(*client.Client).PrintImage` uses those effective dimensions automatically when sending `SetDimension`, so callers only need to provide the label image in `client.PrintOptions.Image`.
 
 ## Address model (breaking change)
 

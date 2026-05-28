@@ -4,6 +4,7 @@ go 1.24
 
 require (
 	github.com/google/uuid v1.6.0
+	golang.org/x/image v0.26.0
 	tinygo.org/x/bluetooth v0.15.0
 )
 
