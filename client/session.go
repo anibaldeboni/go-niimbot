@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"sync"
 
-	"go-niimbot/protocol"
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/protocol"
+	"github.com/anibaldeboni/go-niimbot/transport"
 )
 
 type Session struct {

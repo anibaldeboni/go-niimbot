@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport"
 )
 
 func TestNewAppliesDefaults(t *testing.T) {

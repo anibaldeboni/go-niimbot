@@ -5,9 +5,11 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"go-niimbot/internal/testutil"
-	"go-niimbot/protocol"
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport"
+
+	"github.com/anibaldeboni/go-niimbot/protocol"
+
+	"github.com/anibaldeboni/go-niimbot/internal/testutil"
 )
 
 func TestOpenUsesDialerAndDecodesInfo(t *testing.T) {

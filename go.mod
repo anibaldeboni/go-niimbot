@@ -1,4 +1,4 @@
-module go-niimbot
+module github.com/anibaldeboni/go-niimbot
 
 go 1.24
 

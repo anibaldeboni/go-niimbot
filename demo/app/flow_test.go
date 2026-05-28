@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"go-niimbot/demo/discovery"
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/demo/discovery"
+	"github.com/anibaldeboni/go-niimbot/transport"
 )
 
 type fakeScanner struct {

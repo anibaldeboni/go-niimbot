@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport"
 )
 
 func mustAddress(t *testing.T, raw string) transport.Address {

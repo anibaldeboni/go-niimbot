@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"go-niimbot/internal/btenable"
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/internal/btenable"
+	"github.com/anibaldeboni/go-niimbot/transport"
 
 	tinybt "tinygo.org/x/bluetooth"
 )

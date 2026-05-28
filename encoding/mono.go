@@ -19,8 +19,8 @@ func EncodeImage(img image.Image) ([][]byte, error) {
 	}
 
 	bounds := img.Bounds()
-	if bounds.Dx() != PrintWidth {
-		return nil, fmt.Errorf("%w: width must be %d, got %d", ErrInvalidImage, PrintWidth, bounds.Dx())
+	if bounds.Dx() == 0 {
+		return nil, fmt.Errorf("%w: width must be greater than zero", ErrInvalidImage)
 	}
 	if bounds.Dy() == 0 {
 		return nil, fmt.Errorf("%w: height must be greater than zero", ErrInvalidImage)

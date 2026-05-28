@@ -7,10 +7,13 @@ import (
 	"sync"
 	"time"
 
-	clientpkg "go-niimbot/client"
-	"go-niimbot/internal/btenable"
-	"go-niimbot/protocol"
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport"
+
+	"github.com/anibaldeboni/go-niimbot/protocol"
+
+	"github.com/anibaldeboni/go-niimbot/internal/btenable"
+
+	clientpkg "github.com/anibaldeboni/go-niimbot/client"
 
 	uuid "github.com/google/uuid"
 

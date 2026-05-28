@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"sync"
 
-	"go-niimbot/protocol"
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport"
+
+	"github.com/anibaldeboni/go-niimbot/protocol"
 )
 
 type ExchangeStep struct {

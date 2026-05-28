@@ -5,9 +5,11 @@ import (
 	"errors"
 	"testing"
 
-	clientpkg "go-niimbot/client"
-	"go-niimbot/protocol"
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport"
+
+	"github.com/anibaldeboni/go-niimbot/protocol"
+
+	clientpkg "github.com/anibaldeboni/go-niimbot/client"
 )
 
 func TestValidateAddressRejectsMalformedMAC(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport"
 )
 
 func TestDialSmoke(t *testing.T) {

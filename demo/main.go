@@ -6,12 +6,12 @@ import (
 	"os"
 	"time"
 
-	"go-niimbot/client"
-	"go-niimbot/demo/app"
-	"go-niimbot/demo/discovery"
-	"go-niimbot/demo/label"
-	"go-niimbot/transport"
-	"go-niimbot/transport/bluetooth"
+	"github.com/anibaldeboni/go-niimbot/client"
+	"github.com/anibaldeboni/go-niimbot/demo/app"
+	"github.com/anibaldeboni/go-niimbot/demo/discovery"
+	"github.com/anibaldeboni/go-niimbot/demo/label"
+	"github.com/anibaldeboni/go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport/bluetooth"
 )
 
 const (
@@ -40,7 +40,7 @@ type labelComposer struct {
 }
 
 func (c labelComposer) Compose(now time.Time) (image.Image, error) {
-	return label.ComposeLabel(c.cfg, "go-niimbot", label.FormatTimestamp(now))
+	return label.ComposeLabel(c.cfg, "github.com/anibaldeboni/go-niimbot", label.FormatTimestamp(now))
 }
 
 func main() {

@@ -8,9 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"go-niimbot/internal/testutil"
-	"go-niimbot/protocol"
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/protocol"
+	"github.com/anibaldeboni/go-niimbot/transport"
+
+	"github.com/anibaldeboni/go-niimbot/internal/testutil"
 )
 
 func mustParseAddress(t *testing.T, raw string) transport.Address {

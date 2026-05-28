@@ -4,7 +4,7 @@ import (
 	"image"
 	"time"
 
-	"go-niimbot/transport"
+	"github.com/anibaldeboni/go-niimbot/transport"
 )
 
 type Config struct {

@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	niiencoding "go-niimbot/encoding"
-	"go-niimbot/protocol"
+	"github.com/anibaldeboni/go-niimbot/protocol"
+
+	niiencoding "github.com/anibaldeboni/go-niimbot/encoding"
 )
 
 func (c *Client) PrintImage(ctx context.Context, opts PrintOptions) (PrintResult, error) {

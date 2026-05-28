@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"go-niimbot/protocol"
+	"github.com/anibaldeboni/go-niimbot/protocol"
 )
 
 type Config struct {
