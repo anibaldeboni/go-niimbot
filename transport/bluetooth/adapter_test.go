@@ -3,6 +3,7 @@ package bluetooth
 import (
 	"context"
 	"errors"
+	"sync/atomic"
 	"testing"
 
 	"github.com/anibaldeboni/go-niimbot/transport"
@@ -10,6 +11,7 @@ import (
 	"github.com/anibaldeboni/go-niimbot/protocol"
 
 	clientpkg "github.com/anibaldeboni/go-niimbot/client"
+	tinybt "tinygo.org/x/bluetooth"
 )
 
 func TestValidateAddressRejectsMalformedMAC(t *testing.T) {
@@ -36,6 +38,72 @@ func TestClassifyConnectErrorWrapsClientSentinel(t *testing.T) {
 	err := classifyConnectError("enable_adapter", errors.New("adapter unavailable"))
 	if !errors.Is(err, clientpkg.ErrConnect) {
 		t.Fatalf("error %v does not wrap ErrConnect", err)
+	}
+}
+
+func TestScanForAddressStopsScanOnceOnMatch(t *testing.T) {
+	target := transport.Address{Kind: transport.AddressKindUUID, Value: "0cba2dd2-4212-c210-9e05-7a96a22967a7"}
+	var rawTarget tinybt.Address
+	rawTarget.Set(target.Value)
+
+	var stopCalls atomic.Int32
+	found, err := scanForAddress(context.Background(), target, func(cb func(scanCandidate)) error {
+		cb(scanCandidate{address: rawTarget, value: target.Value})
+		return nil
+	}, func() error {
+		if stopCalls.Add(1) > 1 {
+			t.Fatal("StopScan called more than once")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("scanForAddress() error = %v", err)
+	}
+	if found.String() != rawTarget.String() {
+		t.Fatalf("found = %q, want %q", found.String(), rawTarget.String())
+	}
+	if stopCalls.Load() != 1 {
+		t.Fatalf("StopScan calls = %d, want 1", stopCalls.Load())
+	}
+}
+
+func TestScanForAddressReturnsContextErrorWhenCanceled(t *testing.T) {
+	target := transport.Address{Kind: transport.AddressKindMAC, Value: "AA:BB:CC:DD:EE:FF"}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	var stopCalls atomic.Int32
+	_, err := scanForAddress(ctx, target, func(cb func(scanCandidate)) error {
+		<-ctx.Done()
+		return nil
+	}, func() error {
+		stopCalls.Add(1)
+		return nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("scanForAddress() error = %v, want context canceled", err)
+	}
+	if stopCalls.Load() != 1 {
+		t.Fatalf("StopScan calls = %d, want 1", stopCalls.Load())
+	}
+}
+
+func TestScanForAddressReturnsScanError(t *testing.T) {
+	target := transport.Address{Kind: transport.AddressKindMAC, Value: "AA:BB:CC:DD:EE:FF"}
+	wantErr := errors.New("scan failed")
+
+	var stopCalls atomic.Int32
+	_, err := scanForAddress(context.Background(), target, func(cb func(scanCandidate)) error {
+		return wantErr
+	}, func() error {
+		stopCalls.Add(1)
+		return nil
+	})
+	if !errors.Is(err, wantErr) {
+		t.Fatalf("scanForAddress() error = %v, want %v", err, wantErr)
+	}
+	if stopCalls.Load() != 0 {
+		t.Fatalf("StopScan calls = %d, want 0", stopCalls.Load())
 	}
 }
 

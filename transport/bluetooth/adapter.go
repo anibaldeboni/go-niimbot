@@ -3,6 +3,7 @@ package bluetooth
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -33,6 +34,11 @@ type writeCharacteristic interface {
 
 type packetAssembler struct {
 	buf []byte
+}
+
+type scanCandidate struct {
+	address tinybt.Address
+	value   string
 }
 
 type Connection struct {
@@ -86,46 +92,16 @@ func (d *Dialer) Dial(ctx context.Context, address transport.Address, cfg transp
 		return nil, classifyConnectError("enable_adapter", err)
 	}
 
-	scanCtx, cancel := context.WithCancel(ctx)
-	defer cancel()
-
-	found := make(chan tinybt.Address, 1)
-	scanErr := make(chan error, 1)
-	go func() {
-		<-scanCtx.Done()
-		_ = d.adapter.StopScan()
-	}()
-	go func() {
-		scanErr <- d.adapter.Scan(func(adapter *tinybt.Adapter, result tinybt.ScanResult) {
-			if !addressMatchesScanValue(address, result.Address.String()) {
-				return
-			}
-			select {
-			case found <- result.Address:
-			default:
-			}
-			_ = adapter.StopScan()
+	target, err := scanForAddress(ctx, address, func(cb func(scanCandidate)) error {
+		return d.adapter.Scan(func(_ *tinybt.Adapter, result tinybt.ScanResult) {
+			cb(scanCandidate{address: result.Address, value: result.Address.String()})
 		})
-	}()
-
-	var target tinybt.Address
-	select {
-	case <-scanCtx.Done():
-		return nil, &clientpkg.OpError{Kind: clientpkg.ErrTimeout, Op: "scan", Err: scanCtx.Err()}
-	case target = <-found:
-		cancel()
-		select {
-		case err := <-scanErr:
-			if err != nil {
-				return nil, classifyConnectError("scan", err)
-			}
-		default:
+	}, d.adapter.StopScan)
+	if err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return nil, &clientpkg.OpError{Kind: clientpkg.ErrTimeout, Op: "scan", Err: err}
 		}
-	case err := <-scanErr:
-		if err != nil {
-			return nil, classifyConnectError("scan", err)
-		}
-		return nil, classifyConnectError("scan", fmt.Errorf("device %s not found", address.Value))
+		return nil, classifyConnectError("scan", err)
 	}
 
 	device, err := d.adapter.Connect(target, tinybt.ConnectionParams{ConnectionTimeout: tinybt.NewDuration(cfg.ConnectTimeout)})
@@ -188,6 +164,57 @@ func addressMatchesScanValue(address transport.Address, scanValue string) bool {
 		return false
 	}
 	return parsed.Kind == address.Kind && parsed.Value == address.Value
+}
+
+func scanForAddress(ctx context.Context, address transport.Address, scan func(func(scanCandidate)) error, stopScan func() error) (tinybt.Address, error) {
+	scanCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	found := make(chan tinybt.Address, 1)
+	scanErr := make(chan error, 1)
+	var stopOnce sync.Once
+	stop := func() {
+		stopOnce.Do(func() {
+			if stopScan != nil {
+				_ = stopScan()
+			}
+		})
+	}
+
+	go func() {
+		<-scanCtx.Done()
+		stop()
+	}()
+
+	go func() {
+		scanErr <- scan(func(candidate scanCandidate) {
+			if !addressMatchesScanValue(address, candidate.value) {
+				return
+			}
+			select {
+			case found <- candidate.address:
+			default:
+			}
+			stop()
+		})
+	}()
+
+	select {
+	case <-scanCtx.Done():
+		stop()
+		return tinybt.Address{}, scanCtx.Err()
+	case target := <-found:
+		cancel()
+		if err := <-scanErr; err != nil {
+			return tinybt.Address{}, err
+		}
+		return target, nil
+	case err := <-scanErr:
+		if err != nil {
+			return tinybt.Address{}, err
+		}
+		return tinybt.Address{}, fmt.Errorf("device %s not found", address.Value)
+	}
 }
 
 func (c *Connection) handleNotification(buf []byte) {

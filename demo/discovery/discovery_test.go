@@ -141,8 +141,8 @@ func TestBluetoothScannerStopsOnTimeout(t *testing.T) {
 	if len(got) != 1 {
 		t.Fatalf("len = %d, want 1", len(got))
 	}
-	if fake.stopCalls == 0 {
-		t.Fatal("expected StopScan to be called on timeout")
+	if fake.stopCalls != 1 {
+		t.Fatalf("StopScan calls = %d, want 1", fake.stopCalls)
 	}
 }
 
